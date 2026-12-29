@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CONX</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#120b1f;color:#fff;padding:16px}
+h1{text-align:center;color:#a66cff}
+.card{background:#1d1233;border-radius:14px;padding:16px;margin:12px auto;max-width:420px}
+button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:10px 16px;margin:4px;font-size:16px}
+input{padding:10px;border-radius:10px;border:0;width:60%}
+.time{font-size:48px;text-align:center}
+li{margin:8px 0;cursor:pointer}
+li.done{text-decoration:line-through;opacity:.5}
+</style>
+</head>
+<body>
+<h1>CONX</h1>
+
+<div class="card">
+<h3>تايمر المذاكرة</h3>
+<div class="time" id="t">25:00</div>
+<div style="text-align:center">
+<button onclick="start()">ابدأ</button>
+<button onclick="stop()">وقّف</button>
+<button onclick="reset()">من الأول</button>
+</div>
+</div>
+
+<div class="card">
+<h3>مهامي</h3>
+<input id="in" placeholder="هتذاكر إيه؟">
+<button onclick="add()">ضيف</button>
+<ul id="list"></ul>
+</div>
+
+<div class="card">
+<h3>ورد القرآن</h3>
+<p>صفحات النهارده: <b id="p">0</b></p>
+<button onclick="page(1)">+ صفحة</button>
+<button onclick="page(-1)">- صفحة</button>
+</div>
+
+<script>
+let sec=1500,iv=null;
+function show(){let m=Math.floor(sec/60),s=sec%60;
+document.getElementById('t').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function start(){if(iv)return;iv=setInterval(()=>{if(sec>0){sec--;show()}else{stop();alert('خلصت! خد راحة')}},1000)}
+function stop(){clearInterval(iv);iv=null}
+function reset(){stop();sec=1500;show()}
+
+let tasks=JSON.parse(localStorage.getItem('tasks')||'[]');
+function draw(){let l=document.getElementById('list');l.innerHTML='';
+tasks.forEach((k,i)=>{let li=document.createElement('li');li.textContent=k.text;
+if(k.done)li.className='done';
+li.onclick=()=>{k.done=!k.done;save()};
+li.ondblclick=()=>{tasks.splice(i,1);save()};
+l.appendChild(li)})}
+function save(){localStorage.setItem('tasks',JSON.stringify(tasks));draw()}
+function add(){let v=document.getElementById('in');if(v.value.trim()){tasks.push({text:v.value,done:false});v.value='';save()}}
+
+let today=new Date().toDateString();
+let w=JSON.parse(localStorage.getItem('wird')||'{}');
+if(w.d!==today)w={d:today,n:0};
+function page(x){w.n=Math.max(0,w.n+x);localStorage.setItem('wird',JSON.stringify(w));document.getElementById('p').textContent=w.n}
+document.getElementById('p').textContent=w.n;
+show();draw();
+</script>
+</body>
+</html>
